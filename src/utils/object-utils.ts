@@ -1,0 +1,8 @@
+export function removeUndefinedProperties<T extends object>(obj: T): T {
+    for (const key in obj) {
+        if (obj[key] === undefined) {
+            delete obj[key]
+        }
+    }
+    return obj
+}

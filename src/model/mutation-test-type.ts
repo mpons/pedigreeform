@@ -1,0 +1,1 @@
+export type MutationTestType = 'T' | 'S' //'T' for Gene test or 'S' for mutation search

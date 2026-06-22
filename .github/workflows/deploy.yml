@@ -1,0 +1,66 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow one concurrent deployment, cancel in-progress runs for the same ref.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Served under https://<user>.github.io/<repo>/
+      BASE_PREFIX: /pedigreeform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build:patient
+      - run: npm run build:doctor
+
+      # Combine both variants into a single publish directory:
+      #   site/form/         -> patient
+      #   site/form-doctor/  -> doctor
+      #   site/index.html    -> redirect to /form/
+      - name: Assemble site
+        run: |
+          mkdir -p site/form site/form-doctor
+          cp -r dist/.       site/form/
+          cp -r dist-doctor/. site/form-doctor/
+          cat > site/index.html <<'EOF'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>Pedigree form</title>
+          <meta http-equiv="refresh" content="0; url=./form/">
+          <a href="./form/">Continue to the form</a>
+          EOF
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

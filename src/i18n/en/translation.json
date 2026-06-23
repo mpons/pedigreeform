@@ -179,5 +179,17 @@
   "error_saving_data": "Error saving data",
   "error_forbidden": "You are not allowed to perform this action",
   "save_success_title": "Success",
-  "save_success_description": "Data saved successfully"
+  "save_success_description": "Data saved successfully",
+  "app_title": "Pedigree Form",
+  "doctor_version": "Doctor Version",
+  "case_id": "Case ID",
+  "start": "Start",
+  "case_id_empty": "Case ID cannot be empty.",
+  "case_id_too_long": "Case ID may be at most {{max}} characters long.",
+  "case_id_invalid": "Case ID may only contain letters, digits and the characters - . _ ~.",
+  "disclaimer": "This project is for demonstration and educational purposes only and cannot be used in a diagnostic setting.",
+  "welcome_title": "Welcome to Pedigree Form",
+  "next": "Next",
+  "back": "Back",
+  "slide_count": "Slide {{current}} of {{count}}"
 }

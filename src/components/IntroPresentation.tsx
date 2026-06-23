@@ -13,8 +13,10 @@ import { TreeVisualisationExplanationSlide } from '@/components/intro-slides/Tre
 import { SavingProcessExplanationSlide } from '@/components/intro-slides/SavingProcessExplanationSlide.tsx'
 import { IntroductionSlide } from '@/components/intro-slides/IntroductionSlide.tsx'
 import { useNavigate, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
 
 export function IntroPresentation() {
+    const { t } = useTranslation()
     const [api, setApi] = React.useState<CarouselApi>()
     const [current, setCurrent] = React.useState(0)
     const [count, setCount] = React.useState(0)
@@ -100,14 +102,14 @@ export function IntroPresentation() {
                 </CarouselContent>
             </Carousel>
             <div className="py-2 text-center text-sm text-muted-foreground">
-                Slide {current} of {count}
+                {t('slide_count', { current, count })}
             </div>
             <a
                 className="py-2 text-center text-sm text-muted-foreground"
                 href="#"
                 onClick={() => back()}
             >
-                Zurück
+                {t('back')}
             </a>
         </div>
     )

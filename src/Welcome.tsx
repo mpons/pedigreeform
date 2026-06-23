@@ -14,6 +14,16 @@ import { PatientOnly } from '@/components/conditional/PatientOnly.tsx'
 import { DoctorOnly } from '@/components/conditional/DoctorOnly.tsx'
 import { ValidationError } from '@/model/validation-error.ts'
 import { AppMenu } from '@/components/AppMenu.tsx'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher.tsx'
+import { Checkbox } from '@/components/ui/checkbox.tsx'
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card.tsx'
+import { useTranslation } from 'react-i18next'
 
 const CASE_ID_MAX_LENGTH = 15
 const CASE_ID_PATTERN = /^[A-Za-z0-9._~-]+$/
@@ -21,15 +31,20 @@ const CASE_ID_PATTERN = /^[A-Za-z0-9._~-]+$/
 function Welcome() {
     const { fullIdParam } = useParams()
     const [caseId, setCaseId] = useState<string>(fullIdParam || '')
+    const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(false)
+    const { t } = useTranslation()
 
     const navigate = useNavigate()
     const dispatch = useDispatch()
 
     const start = async () => {
+        if (!disclaimerAccepted) {
+            return
+        }
         if (caseId === '') {
             dispatch(
                 errorsOccurred({
-                    error: 'Fall ID kann nicht leer sein.',
+                    error: t('case_id_empty'),
                 } as ValidationError)
             )
             return
@@ -37,7 +52,7 @@ function Welcome() {
         if (caseId.length > CASE_ID_MAX_LENGTH) {
             dispatch(
                 errorsOccurred({
-                    error: `Fall ID darf höchstens ${CASE_ID_MAX_LENGTH} Zeichen lang sein.`,
+                    error: t('case_id_too_long', { max: CASE_ID_MAX_LENGTH }),
                 } as ValidationError)
             )
             return
@@ -45,7 +60,7 @@ function Welcome() {
         if (!CASE_ID_PATTERN.test(caseId)) {
             dispatch(
                 errorsOccurred({
-                    error: 'Fall ID darf nur Buchstaben, Ziffern und die Zeichen - . _ ~ enthalten.',
+                    error: t('case_id_invalid'),
                 } as ValidationError)
             )
             return
@@ -64,27 +79,60 @@ function Welcome() {
     return (
         <div className={`py-12 px-6 flex flex-col max-w-5xl m-auto`}>
             <PatientOnly>
+                <div className={`flex justify-end mb-4`}>
+                    <LanguageSwitcher />
+                </div>
                 <IntroPresentation />
+                <p
+                    className={`mt-12 text-center text-sm text-muted-foreground`}
+                >
+                    {t('disclaimer')}
+                </p>
             </PatientOnly>
             <DoctorOnly>
                 <div className={`flex justify-end`}>
                     <AppMenu />
                 </div>
-                <div className={`flex flex-col gap-3 items-center`}>
-                    <div className={`flex flex-col gap-3 mb-12 items-center`}>
-                        <h1 className={`text-2xl`}>Stammbaum Formular</h1>
-                        <h2 className={`text-xl`}>Arzt Version</h2>
-                    </div>
-                    <div className={`flex flex-col gap-3 max-w-2xl`}>
-                        <Label>Fall ID</Label>
-                        <Input
-                            value={caseId}
-                            maxLength={CASE_ID_MAX_LENGTH}
-                            onChange={(event) => setCaseId(event.target.value)}
-                            onKeyUp={onKeyPress}
-                        />
-                        <Button onClick={start}>Starten</Button>
-                    </div>
+                <div className={`flex justify-center mt-12`}>
+                    <Card className={`w-full max-w-md`}>
+                        <CardHeader className={`items-center text-center`}>
+                            <CardTitle>{t('app_title')}</CardTitle>
+                            <CardDescription>
+                                {t('doctor_version')}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className={`flex flex-col gap-4`}>
+                            <div className={`flex flex-col gap-2`}>
+                                <Label>{t('case_id')}</Label>
+                                <Input
+                                    value={caseId}
+                                    maxLength={CASE_ID_MAX_LENGTH}
+                                    onChange={(event) =>
+                                        setCaseId(event.target.value)
+                                    }
+                                    onKeyUp={onKeyPress}
+                                />
+                            </div>
+                            <label
+                                className={`flex items-start gap-2 text-sm text-muted-foreground cursor-pointer`}
+                            >
+                                <Checkbox
+                                    className={`mt-0.5`}
+                                    checked={disclaimerAccepted}
+                                    onCheckedChange={(checked) =>
+                                        setDisclaimerAccepted(checked === true)
+                                    }
+                                />
+                                <span>{t('disclaimer')}</span>
+                            </label>
+                            <Button
+                                onClick={start}
+                                disabled={!disclaimerAccepted}
+                            >
+                                {t('start')}
+                            </Button>
+                        </CardContent>
+                    </Card>
                 </div>
             </DoctorOnly>
             <Alert />

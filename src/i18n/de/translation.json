@@ -179,5 +179,17 @@
   "error_saving_data": "Fehler beim Speichern der Daten",
   "error_forbidden": "Sie sind nicht berechtigt, diese Aktion durchzuführen",
   "save_success_title": "Erfolg",
-  "save_success_description": "Daten erfolgreich gespeichert"
+  "save_success_description": "Daten erfolgreich gespeichert",
+  "app_title": "Pedigree Form",
+  "doctor_version": "Arzt Version",
+  "case_id": "Fall ID",
+  "start": "Starten",
+  "case_id_empty": "Fall ID kann nicht leer sein.",
+  "case_id_too_long": "Fall ID darf höchstens {{max}} Zeichen lang sein.",
+  "case_id_invalid": "Fall ID darf nur Buchstaben, Ziffern und die Zeichen - . _ ~ enthalten.",
+  "disclaimer": "Dieses Projekt dient ausschließlich zu Demonstrations- und Bildungszwecken und darf nicht im diagnostischen Umfeld verwendet werden.",
+  "welcome_title": "Willkommen in Pedigree Form",
+  "next": "Weiter",
+  "back": "Zurück",
+  "slide_count": "Folie {{current}} von {{count}}"
 }

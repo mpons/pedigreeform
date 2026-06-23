@@ -1,5 +1,13 @@
 # Pedigree form
 
+This project is a small web app that allows its users (MDs or patients) to create a family pedigree ahead of a genetic consultation.
+The visual rendering of the tree is based done by https://github.com/mpons/pedigreejs-render which is an indirect fork of https://github.com/CCGE-BOADICEA/pedigreejs.
+
+The project builds in two different versions. One meant to be used by doctors and another meant for patients.
+
+* Doctor version (desktop first) of the form can be tested here: https://mpons.github.io/pedigreeform/form-doctor/
+* The patient version (mobile first) of the form can be tested here: https://mpons.github.io/pedigreeform/form/
+
 ## Setup
 
 ### Install dependencies
@@ -41,4 +49,4 @@ npm run build:patient   # outputs to ./dist/
 ```bash
 npm run lint
 ```
-
+https://mpons.github.io/pedigreeform/form-doctor/

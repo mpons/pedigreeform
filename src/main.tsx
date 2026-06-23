@@ -9,13 +9,10 @@ import { Provider } from 'react-redux'
 import { store } from '@/store/store.ts'
 import TreeViewComponent from '@/TreeViewComponent.tsx'
 
-const base =
-    import.meta.env.VITE_APP_VERSION === 'patient' ? '/form' : '/form-doctor'
-
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <Provider store={store}>
-            <BrowserRouter basename={base}>
+            <BrowserRouter basename={import.meta.env.BASE_URL}>
                 <Routes>
                     <Route index element={<Welcome />} />
                     <Route

@@ -16,6 +16,7 @@ import {
     importCanRiskData,
     importPedigreeData,
     reset,
+    selectIsDefaultTree,
     selectMembers,
 } from '@/features/tree/tree-slice.ts'
 import { useCanRiskExport } from '@/hooks/use-can-risk-export.ts'
@@ -38,6 +39,7 @@ export function AppMenu({ ...props }: ComponentProps<'button'>) {
     const isAppVersion = useAppVersion()
     const isDoctorVersion = isAppVersion('doctor')
     const members = useSelector(selectMembers)
+    const isDefaultTree = useSelector(selectIsDefaultTree)
     const canRiskExport = useCanRiskExport(members, fullId)
     const boadiceaExport = useBoadiceaExport(members, fullId)
     const pedigreeJsExport = usePedigreeJsExport(members, fullId)
@@ -219,8 +221,11 @@ export function AppMenu({ ...props }: ComponentProps<'button'>) {
                                 <span>Full Pedigree export</span>
                             </DropdownMenuItem>
                         </DropdownMenuGroup>
-
                         <DropdownMenuSeparator />
+                    </>
+                )}
+                {isDoctorVersion && isDefaultTree && (
+                    <>
                         <DropdownMenuLabel className={`flex gap-2`}>
                             <FileText className={`h-4 w-4`} /> {t('import')}
                         </DropdownMenuLabel>

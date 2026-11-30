@@ -650,7 +650,6 @@ export const treeSlice = createSlice({
             const newState = buildStateFromCanRiskData(action.payload)
             state.members = newState.members
             state.meId = newState.meId
-            state.familyId = newState.familyId
             state.personCount = newState.personCount
             state.currentPersonId = newState.meId
             state.navStack = newState.navStack
@@ -661,7 +660,6 @@ export const treeSlice = createSlice({
             const newState = buildStateFromBoadiceaData(action.payload)
             state.members = newState.members
             state.meId = newState.meId
-            state.familyId = newState.familyId
             state.personCount = newState.personCount
             state.currentPersonId = newState.meId
             state.navStack = newState.navStack
@@ -675,7 +673,6 @@ export const treeSlice = createSlice({
             const newState = buildStateFromPedigreeData(action.payload)
             state.members = newState.members
             state.meId = newState.meId
-            state.familyId = newState.familyId
             state.personCount = newState.personCount
             state.currentPersonId = newState.meId
             state.navStack = newState.navStack
@@ -805,6 +802,74 @@ const findShortestPathToMe = (
 
 export const selectSateFamilyId = (state: RootState): string | undefined =>
     state.tree.familyId
+
+// Fields that carry no information entered by the user: the names of the
+// default members, their relationships and UI state.
+const DEFAULT_TREE_IGNORED_FIELDS: (keyof PersonInterface)[] = [
+    'id',
+    'name',
+    'routeName',
+    'isMe',
+    'mother',
+    'father',
+    'partners',
+    'children',
+    'allDirectRelatives',
+    'gender',
+    'isUiSelected',
+    'uiOffsetX',
+]
+
+const isEmptyValue = (value: unknown): boolean => {
+    if (value === undefined || value === null || value === false) {
+        return true
+    }
+    if (typeof value === 'string') {
+        return value.trim() === ''
+    }
+    if (Array.isArray(value)) {
+        return value.every(isEmptyValue)
+    }
+    if (typeof value === 'object') {
+        return Object.values(value).every(isEmptyValue)
+    }
+    return false
+}
+
+/**
+ * True while the tree is the one a new case starts with: me and my parents,
+ * with nothing entered about them yet.
+ */
+export const selectIsDefaultTree = createSelector(
+    [(state: RootState) => state.tree.members],
+    (currentMembers) => {
+        const persons = Object.values(currentMembers).filter(
+            (person) => !!person
+        )
+        if (persons.length !== Object.keys(members).length) {
+            return false
+        }
+        return persons.every((person) => {
+            const defaultPerson = members[person.id]
+            if (
+                !defaultPerson ||
+                person.isMe !== defaultPerson.isMe ||
+                person.gender !== defaultPerson.gender ||
+                person.mother !== defaultPerson.mother ||
+                person.father !== defaultPerson.father ||
+                person.children.length !== defaultPerson.children.length
+            ) {
+                return false
+            }
+            return Object.entries(person).every(
+                ([key, value]) =>
+                    DEFAULT_TREE_IGNORED_FIELDS.includes(
+                        key as keyof PersonInterface
+                    ) || isEmptyValue(value)
+            )
+        })
+    }
+)
 
 export const selectMembers = (
     state: RootState

@@ -176,6 +176,7 @@
   "actions": "Actions",
   "dcis_breast_cancer_toggle": "DCIS form",
   "saving_not_possible_anymore": "It is not possible to send your Pedigree (delay expired)",
+  "error_loading_data": "Error loading data",
   "error_saving_data": "Error saving data",
   "error_forbidden": "You are not allowed to perform this action",
   "save_success_title": "Success",

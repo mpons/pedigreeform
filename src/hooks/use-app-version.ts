@@ -1,7 +1,10 @@
-export function useAppVersion(): (
-    isVersion: 'patient' | 'doctor'
-) => boolean {
+import { runtimeConfig } from '@/config/runtime-config.ts'
+
+export function useAppVersion(): (isVersion: 'patient' | 'doctor') => boolean {
     return (isVersion: 'patient' | 'doctor') => {
-        return import.meta.env.VITE_APP_VERSION === isVersion
+        return (
+            (runtimeConfig.appVersion ?? import.meta.env.VITE_APP_VERSION) ===
+            isVersion
+        )
     }
 }

@@ -9,6 +9,7 @@ import { useDispatch } from 'react-redux'
 import {
     errorsOccurred,
     familyIdChanged,
+    importPedigreeData,
 } from '@/features/tree/tree-slice.ts'
 import { PatientOnly } from '@/components/conditional/PatientOnly.tsx'
 import { DoctorOnly } from '@/components/conditional/DoctorOnly.tsx'
@@ -24,6 +25,7 @@ import {
     CardTitle,
 } from '@/components/ui/card.tsx'
 import { useTranslation } from 'react-i18next'
+import { useRemotePedigreeStorage } from '@/hooks/use-remote-pedigree-storage.ts'
 
 const CASE_ID_MAX_LENGTH = 15
 const CASE_ID_PATTERN = /^[A-Za-z0-9._~-]+$/
@@ -32,13 +34,15 @@ function Welcome() {
     const { fullIdParam } = useParams()
     const [caseId, setCaseId] = useState<string>(fullIdParam || '')
     const [disclaimerAccepted, setDisclaimerAccepted] = useState<boolean>(false)
+    const [loading, setLoading] = useState<boolean>(false)
+    const remoteStorage = useRemotePedigreeStorage()
     const { t } = useTranslation()
 
     const navigate = useNavigate()
     const dispatch = useDispatch()
 
     const start = async () => {
-        if (!disclaimerAccepted) {
+        if (!disclaimerAccepted || loading) {
             return
         }
         if (caseId === '') {
@@ -64,6 +68,18 @@ function Welcome() {
                 } as ValidationError)
             )
             return
+        }
+
+        if (remoteStorage.canLoad) {
+            setLoading(true)
+            const result = await remoteStorage.load(caseId)
+            setLoading(false)
+            if (result.status === 'error') {
+                return
+            }
+            if (result.status === 'found') {
+                dispatch(importPedigreeData(result.data))
+            }
         }
 
         dispatch(familyIdChanged(caseId))
@@ -127,9 +143,9 @@ function Welcome() {
                             </label>
                             <Button
                                 onClick={start}
-                                disabled={!disclaimerAccepted}
+                                disabled={!disclaimerAccepted || loading}
                             >
-                                {t('start')}
+                                {loading ? t('loading') : t('start')}
                             </Button>
                         </CardContent>
                     </Card>

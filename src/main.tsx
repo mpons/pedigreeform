@@ -8,13 +8,19 @@ import PersonComponent from '@/PersonComponent.tsx'
 import { Provider } from 'react-redux'
 import { store } from '@/store/store.ts'
 import TreeViewComponent from '@/TreeViewComponent.tsx'
+import LoadComponent from '@/LoadComponent.tsx'
+import { basePath } from '@/config/runtime-config.ts'
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <Provider store={store}>
-            <BrowserRouter basename={import.meta.env.BASE_URL}>
+            <BrowserRouter basename={basePath}>
                 <Routes>
                     <Route index element={<Welcome />} />
+                    <Route
+                        path={`/:fullIdParam/load`}
+                        element={<LoadComponent />}
+                    ></Route>
                     <Route
                         path={`/:fullId/person/:id?`}
                         element={<PersonComponent />}

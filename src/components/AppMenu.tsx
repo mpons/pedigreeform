@@ -20,13 +20,14 @@ import {
 } from '@/features/tree/tree-slice.ts'
 import { useCanRiskExport } from '@/hooks/use-can-risk-export.ts'
 import { useDownloadStringAsFile } from '@/hooks/use-download-string-as-file.ts'
-import { FileText, Languages, Menu, Trash2 } from 'lucide-react'
+import { FileText, Languages, Menu, Save, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { useAppVersion } from '@/hooks/use-app-version.ts'
 import { usePedigreeJsExport } from '@/hooks/use-pedigreejs-export.ts'
 import { ValidationError } from '@/model/validation-error.ts'
 import { useBoadiceaExport } from '@/hooks/use-boadicea-export.ts'
+import { useRemotePedigreeStorage } from '@/hooks/use-remote-pedigree-storage.ts'
 
 export function AppMenu({ ...props }: ComponentProps<'button'>) {
     const { t, i18n } = useTranslation()
@@ -49,6 +50,7 @@ export function AppMenu({ ...props }: ComponentProps<'button'>) {
         `${fullId}.ped`,
         'txt'
     )
+    const remoteStorage = useRemotePedigreeStorage()
 
     const dispatch = useDispatch()
     const navigate = useNavigate()
@@ -74,6 +76,17 @@ export function AppMenu({ ...props }: ComponentProps<'button'>) {
             canRiskExport(false)
             const pedigreeObject = pedigreeJsExport()
             downloadPedigreeJsFile(JSON.stringify(pedigreeObject))
+        } catch (e: unknown) {
+            dispatch(errorsOccurred(e as ValidationError))
+        }
+    }
+
+    const triggerRemoteSave = () => {
+        if (!fullId) {
+            return
+        }
+        try {
+            remoteStorage.save(fullId, pedigreeJsExport())
         } catch (e: unknown) {
             dispatch(errorsOccurred(e as ValidationError))
         }
@@ -170,6 +183,19 @@ export function AppMenu({ ...props }: ComponentProps<'button'>) {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56">
+                {remoteStorage.canSave && fullId && (
+                    <>
+                        <DropdownMenuGroup>
+                            <DropdownMenuItem
+                                onClick={() => triggerRemoteSave()}
+                            >
+                                <Save className={`h-4 w-4`} />{' '}
+                                <span>{t('save')}</span>
+                            </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                        <DropdownMenuSeparator />
+                    </>
+                )}
                 {isDoctorVersion && (
                     <>
                         <DropdownMenuLabel className={`flex gap-2`}>
@@ -238,9 +264,7 @@ export function AppMenu({ ...props }: ComponentProps<'button'>) {
 
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                    <DropdownMenuItem
-                        onClick={() => triggerFullReset()}
-                    >
+                    <DropdownMenuItem onClick={() => triggerFullReset()}>
                         <Trash2 className={`h-4 w-4`} />{' '}
                         <span>{t('restart')}</span>
                     </DropdownMenuItem>

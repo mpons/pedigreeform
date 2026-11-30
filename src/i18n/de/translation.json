@@ -176,6 +176,7 @@
   "actions": "Aktionen",
   "dcis_breast_cancer_toggle": "DCIS Form",
   "saving_not_possible_anymore": "Es ist nicht möglich, Ihren Stammbaum zu senden (Frist abgelaufen)",
+  "error_loading_data": "Fehler beim Laden der Daten",
   "error_saving_data": "Fehler beim Speichern der Daten",
   "error_forbidden": "Sie sind nicht berechtigt, diese Aktion durchzuführen",
   "save_success_title": "Erfolg",

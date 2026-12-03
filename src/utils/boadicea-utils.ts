@@ -8,49 +8,137 @@ export const BOADICEA_HEADER = 'BOADICEA import pedigree file format 4.0'
 export const COLUMN_HEADER =
     'FamID\tName\tTarget\tIndivID\tFathID\tMothID\tSex\tMZtwin\tDead\tAge\tYob\t1stBrCa\t2ndBrCa\tOvCa\tProCa\tPanCa\tAshkn\tBRCA1t\tBRCA1r\tBRCA2t\tBRCA2r\tPALB2t\tPALB2r\tATMt\tATMr\tCHEK2t\tCHEK2r\tER\tPR\tHER2\tCK14\tCK56'
 
-function getPersonFromBoadiceaLine(line: string): PersonInterface {
-    const values = line.split('\t')
+// Prefix shared by the title line of every BOADICEA file version (2.0, 4.0...)
+const BOADICEA_HEADER_PREFIX = 'BOADICEA import pedigree file format'
+const COLUMN_HEADER_PREFIX = 'FamID\t'
+
+type BoadiceaColumn =
+    | 'famId'
+    | 'name'
+    | 'target'
+    | 'indivId'
+    | 'fathId'
+    | 'mothId'
+    | 'sex'
+    | 'dead'
+    | 'age'
+    | 'yob'
+    | 'firstBrCa'
+    | 'secondBrCa'
+    | 'ovCa'
+    | 'proCa'
+    | 'panCa'
+    | 'ashkn'
+
+type ColumnIndexes = Record<BoadiceaColumn, number>
+
+// Column names used by the different file versions
+const COLUMN_ALIASES: Record<BoadiceaColumn, string[]> = {
+    famId: ['FamID'],
+    name: ['Name'],
+    target: ['Target'],
+    indivId: ['IndivID'],
+    fathId: ['FathID'],
+    mothId: ['MothID'],
+    sex: ['Sex'],
+    dead: ['Dead'],
+    age: ['Age'],
+    yob: ['Yob'],
+    firstBrCa: ['1stBrCa', '1BrCa'],
+    secondBrCa: ['2ndBrCa', '2BrCa'],
+    ovCa: ['OvCa'],
+    proCa: ['ProCa'],
+    panCa: ['PanCa'],
+    ashkn: ['Ashkn'],
+}
+
+// Version 4.0 layout, used when the file has no column header line
+const DEFAULT_COLUMN_INDEXES: ColumnIndexes = {
+    famId: 0,
+    name: 1,
+    target: 2,
+    indivId: 3,
+    fathId: 4,
+    mothId: 5,
+    sex: 6,
+    dead: 8,
+    age: 9,
+    yob: 10,
+    firstBrCa: 11,
+    secondBrCa: 12,
+    ovCa: 13,
+    proCa: 14,
+    panCa: 15,
+    ashkn: 16,
+}
+
+function getColumnIndexesFromHeader(headerLine: string): ColumnIndexes {
+    const headers = headerLine.split('\t').map((header) => header.trim())
+    const indexes = { ...DEFAULT_COLUMN_INDEXES }
+    ;(Object.keys(COLUMN_ALIASES) as BoadiceaColumn[]).forEach((column) => {
+        const index = headers.findIndex((header) =>
+            COLUMN_ALIASES[column].includes(header)
+        )
+        if (index !== -1) {
+            indexes[column] = index
+        }
+    })
+    return indexes
+}
+
+function getPersonFromBoadiceaLine(
+    line: string,
+    columns: ColumnIndexes
+): PersonInterface {
+    const values = line.split('\t').map((value) => value.trim())
+    const value = (column: BoadiceaColumn): string | undefined =>
+        values[columns[column]]
+    const isSet = (column: BoadiceaColumn): boolean => {
+        const columnValue = value(column)
+        return (
+            columnValue !== undefined &&
+            columnValue !== '' &&
+            columnValue !== '0'
+        )
+    }
     const person = {} as PersonInterface
 
-    // Values[0]: FamID
-    person.name = values[1]
-    person.isMe = values[2] === '1'
-    person.id = values[3]
-    person.father = values[4] === '0' ? undefined : values[4]
-    person.mother = values[5] === '0' ? undefined : values[5]
-    person.gender = values[6] as 'F' | 'M' | 'U'
-    // Values[7]: MZTwin
-    person.isDead = values[8] === '1'
-    // Values[9]: Age
-    if (values[10] !== '0') {
-        person.birthYear = Number(values[10])
+    person.name = value('name') ?? ''
+    person.isMe = value('target') === '1'
+    person.id = value('indivId')!
+    person.father = isSet('fathId') ? value('fathId') : undefined
+    person.mother = isSet('mothId') ? value('mothId') : undefined
+    person.gender = (value('sex')?.toUpperCase() || 'U') as 'F' | 'M' | 'U'
+    person.isDead = value('dead') === '1'
+    if (isSet('yob')) {
+        person.birthYear = Number(value('yob'))
     }
 
     if (person.isDead && person.birthYear) {
-        person.deathYear = person.birthYear + Number(values[9])
+        person.deathYear = person.birthYear + Number(value('age'))
     }
 
-    if (values[11] !== '0') {
-        person.ageFirstBreastCancer = Number(values[11])
+    if (isSet('firstBrCa')) {
+        person.ageFirstBreastCancer = Number(value('firstBrCa'))
     }
 
-    if (values[12] !== '0') {
-        person.ageSecondBreastCancer = Number(values[12])
+    if (isSet('secondBrCa')) {
+        person.ageSecondBreastCancer = Number(value('secondBrCa'))
     }
 
-    if (values[13] !== '0') {
-        person.ageOvarianCancer = Number(values[13])
+    if (isSet('ovCa')) {
+        person.ageOvarianCancer = Number(value('ovCa'))
     }
 
-    if (values[14] !== '0') {
-        person.ageProstateCancer = Number(values[14])
+    if (isSet('proCa')) {
+        person.ageProstateCancer = Number(value('proCa'))
     }
 
-    if (values[15] !== '0') {
-        person.agePancreaticCancer = Number(values[15])
+    if (isSet('panCa')) {
+        person.agePancreaticCancer = Number(value('panCa'))
     }
 
-    person.isAshkenazi = values[16] === '1'
+    person.isAshkenazi = value('ashkn') === '1'
     person.children = []
     person.partners = []
     person.mutations = {
@@ -63,43 +151,46 @@ function getPersonFromBoadiceaLine(line: string): PersonInterface {
     return person
 }
 
-function getFamilyIdFromBoadiceaLine(line: string): string {
-    return line.split('\t')[0]
-}
-
 function getTreeStateFromBoadiceaData(boadiceaData: string): TreeState {
     const result = {} as TreeState
     result.personCount = 0
-    const boadiceaLines = boadiceaData.split('\n')
+    result.members = {}
+    let columns = DEFAULT_COLUMN_INDEXES
+    const boadiceaLines = boadiceaData.split(/\r?\n/)
 
     boadiceaLines
-        .filter((line: string) => line.length > 0)
+        .filter((line: string) => line.trim().length > 0)
         .forEach((line: string) => {
-            if (line.indexOf(BOADICEA_HEADER) === 0) {
-                // Ignore column header
+            if (line.startsWith(BOADICEA_HEADER_PREFIX)) {
+                // Ignore file header, whatever the format version
                 return
             }
 
-            if (line.indexOf(COLUMN_HEADER) === 0) {
-                // Ignore column header
+            if (line.startsWith(COLUMN_HEADER_PREFIX)) {
+                // Column order differs between format versions
+                columns = getColumnIndexesFromHeader(line)
                 return
             }
 
             // Person info line
-            const person = getPersonFromBoadiceaLine(line)
+            const person = getPersonFromBoadiceaLine(line, columns)
+            if (!person.id) {
+                throw new Error(t('error_boadicea_invalid_line', { line }))
+            }
             if (person.isMe) {
                 person.routeName = t('me')
                 result.meId = person.id
-                result.familyId = getFamilyIdFromBoadiceaLine(line)
+                result.familyId = line.split('\t')[columns.famId]
                 result.currentPersonId = person.id
                 result.navStack = [person]
             }
             result.personCount++
-            result.members = {
-                ...result.members,
-                [person.id]: person,
-            }
+            result.members[person.id] = person
         })
+
+    if (result.personCount === 0) {
+        throw new Error(t('error_boadicea_empty'))
+    }
 
     return result
 }

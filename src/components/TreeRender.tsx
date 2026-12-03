@@ -134,6 +134,27 @@ export function TreeRender() {
         nodeClick: (node) => onEditCallback(node.name),
     }
 
+    // Exports the members and draws the tree. Returns false, after reporting
+    // the error, when the data cannot be exported or rendered.
+    const renderTree = (renderOptions: Options): boolean => {
+        try {
+            pedigreeJsData = pedigreeJsExport()
+            if (!pedigreeJsData || pedigreeJsData.length === 0) {
+                return false
+            }
+            renderOptions.width = getWidth()
+            renderOptions.height = getHeight()
+            renderOptions.dataset = pedigree.processPed(pedigreeJsData)
+            pedigree.rebuild(renderOptions)
+            svgElement = treeViewRef.current?.querySelector('svg')
+            return true
+        } catch (e: unknown) {
+            console.error(e)
+            dispatch(errorsOccurred(e))
+            return false
+        }
+    }
+
     useEffect(() => {
         if (error) {
             dispatch(errorsOccurred(error))
@@ -142,18 +163,9 @@ export function TreeRender() {
     }, [error])
 
     useEffect(() => {
-        try {
-            pedigreeJsData = pedigreeJsExport()
-        } catch (e: unknown) {
-            dispatch(errorsOccurred(e as ValidationError))
+        if (renderTree(options)) {
+            pedigree.zoomToSelected(options)
         }
-
-        options.width = getWidth()
-        options.height = getHeight()
-        options.dataset = pedigree.processPed(pedigreeJsData)
-        pedigree.rebuild(options)
-        svgElement = treeViewRef.current?.querySelector('svg')
-        pedigree.zoomToSelected(options)
     }, [
         treeViewRef,
         isAlternativeRendering,
@@ -163,20 +175,9 @@ export function TreeRender() {
     ])
 
     useEffect(() => {
-        //if (members) {
-        try {
-            pedigreeJsData = pedigreeJsExport()
-        } catch (e: unknown) {
-            dispatch(errorsOccurred(e as ValidationError))
+        if (renderTree(options)) {
+            pedigree.zoomToSelected(options)
         }
-
-        options.width = getWidth()
-        options.height = getHeight()
-        options.dataset = pedigree.processPed(pedigreeJsData)
-        pedigree.rebuild(options)
-        svgElement = treeViewRef.current?.querySelector('svg')
-        pedigree.zoomToSelected(options)
-        //}
     }, [members])
 
     const triggerPdfDownload = () => {
@@ -185,17 +186,9 @@ export function TreeRender() {
             hasBorder: false,
             symbolStrokeWidth: 6,
         } as Options
-        try {
-            pedigreeJsData = pedigreeJsExport()
-        } catch (e: unknown) {
-            dispatch(errorsOccurred(e as ValidationError))
+        if (!renderTree(printOptions)) {
+            return
         }
-
-        printOptions.width = getWidth()
-        printOptions.height = getHeight()
-        printOptions.dataset = pedigree.processPed(pedigreeJsData)
-        pedigree.rebuild(printOptions)
-        svgElement = treeViewRef.current?.querySelector('svg')
         pedigree.scaleToFit(printOptions, true)
 
         const dimensions = pedigree.getDimensions(printOptions)

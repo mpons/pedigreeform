@@ -55,7 +55,7 @@ function buildContent(
     // See https://canrisk.atlassian.net/wiki/spaces/FAQS/pages/1950875649/CanRisk+Pedigree+Data+v2+File+Format+Specification
     return Object.values(members)
         .filter((person) => !!person)
-        .filter((person) => person.gender.toUpperCase() !== 'U')
+        .filter((person) => (person.gender ?? 'U').toUpperCase() !== 'U')
         .map((person) => {
             const datasetNode = {
                 famid: familyId,

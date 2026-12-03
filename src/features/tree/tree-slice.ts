@@ -11,7 +11,7 @@ import { buildStateFromPedigreeData } from '@/utils/pedigree-utils.ts'
 import { PedigreeDatasetNode } from 'PedigreeJsTypes'
 import { KnownPathologiesInformation } from '@/model/known-pathologies-information.ts'
 import { savePersonalInformationReducer } from '@/features/tree/reducers/save-personal-information-reducer.ts'
-import { ValidationError } from '@/model/validation-error.ts'
+import { ValidationError, toValidationError } from '@/model/validation-error.ts'
 import { deleteCurrentPersonReducer } from '@/features/tree/reducers/delete-person-reducer.ts'
 import { isAuntOrUncle } from '@/utils/family-utils.ts'
 import { buildStateFromBoadiceaData } from '@/utils/boadicea-utils'
@@ -586,10 +586,16 @@ export const treeSlice = createSlice({
             }
         },
         deleteCurrentPerson: deleteCurrentPersonReducer,
-        errorsOccurred: (state, action: PayloadAction<ValidationError>) => {
-            state.error = action.payload.error
-            state.errorLevel = 'error'
-            state.errorPerson = action.payload.person
+        errorsOccurred: {
+            reducer: (state, action: PayloadAction<ValidationError>) => {
+                state.error = action.payload.error
+                state.errorLevel = 'error'
+                state.errorPerson = action.payload.person
+            },
+            // Accepts anything that was thrown, not only ValidationErrors
+            prepare: (error: unknown) => ({
+                payload: toValidationError(error),
+            }),
         },
         clearError: (state) => {
             state.error = undefined

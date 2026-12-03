@@ -35,6 +35,11 @@ export default function Alert() {
             ),
         })
 
+        if (!fullId) {
+            // No tree loaded yet (e.g. welcome page): stay on the current page
+            return
+        }
+
         if (errorPerson) {
             navigate(`/${fullId}/person/${errorPerson.id}`)
         } else {
